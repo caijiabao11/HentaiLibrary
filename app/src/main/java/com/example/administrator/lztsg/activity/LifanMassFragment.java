@@ -38,6 +38,8 @@ public class LifanMassFragment extends Fragment implements View.OnClickListener 
     public static Dao dao;
     private static Context context;
     public static boolean mQieHuan = LifanMoreFragment.mQieHuan;
+    /** 网格列数：默认 2 列，点箭头切到 3 列，再点回 2 列 */
+    public static int mColumns = 2;
     public static List<MultipleItem> mData;
     public static List<MultipleItem> mAllData;
     public static int[] firstStaggeredGridPosition = {0, 0};
@@ -65,6 +67,10 @@ public class LifanMassFragment extends Fragment implements View.OnClickListener 
         mRecyclerView = view.findViewById(R.id.run_main);
         imageButton = getActivity().findViewById(R.id.imgbutton);
         mTab_main = getActivity().findViewById(R.id.tab_main);
+        // 按钮是 Activity 的公共控件，切 tab 回来必须重新绑到当前这页，否则点到的是隐藏页
+        imageButton.setOnClickListener(this);
+        // 同步列数对应的 tab 栏显隐
+        mTab_main.setVisibility(mColumns == 3 ? View.GONE : View.VISIBLE);
     }
     private void initData(Context context) {
         if (dao == null){
@@ -116,7 +122,7 @@ public class LifanMassFragment extends Fragment implements View.OnClickListener 
             mRecyclerView.setLayoutManager(mStaggeredGridLayoutManager);
         } else if (mQieHuan == false) {
             //初始化线性布局管理器
-            mStaggeredGridLayoutManager = new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL);
+            mStaggeredGridLayoutManager = new StaggeredGridLayoutManager(mColumns, StaggeredGridLayoutManager.VERTICAL);
             //设置布局管理器
             mRecyclerView.setLayoutManager(mStaggeredGridLayoutManager);
         }
@@ -125,7 +131,7 @@ public class LifanMassFragment extends Fragment implements View.OnClickListener 
         //初始化适配器
         mLinearAdaoter = new LinearAdapter(mData, mQieHuan, new LinearAdapter.OnItemClickListener() {
             @Override
-            public void itemonClick(int position, List<MultipleItem> mItems) {
+            public void itemonClick(Context context, int position, List<MultipleItem> mItems) {
                 if (isAdded()){
                     //传递社团标题、
                     Item item = (Item) mItems.get(position);
@@ -170,6 +176,15 @@ public class LifanMassFragment extends Fragment implements View.OnClickListener 
                         StaggeredGridLayoutManager linearManager = (StaggeredGridLayoutManager) layoutManager;
                         //获取绝对坐标
                         //第一个可见位置
+                        // 列数会在 2 列/3 列之间切换，传入的数组长度必须不小于当前 spanCount，
+                        // 否则 StaggeredGridLayoutManager 会抛 IllegalArgumentException
+                        int spanCount = linearManager.getSpanCount();
+                        if (firstStaggeredGridPosition == null || firstStaggeredGridPosition.length < spanCount) {
+                             firstStaggeredGridPosition = new int[spanCount];
+                        }
+                        if (lastStaggeredGridPosition == null || lastStaggeredGridPosition.length < spanCount) {
+                             lastStaggeredGridPosition = new int[spanCount];
+                        }
                         linearManager.findFirstVisibleItemPositions(firstStaggeredGridPosition);
                         //最后一个可见位置
                         linearManager.findLastVisibleItemPositions(lastStaggeredGridPosition);
@@ -203,14 +218,15 @@ public class LifanMassFragment extends Fragment implements View.OnClickListener 
     public void onClick(View v) {
         switch (v.getId()) {
             case R.id.imgbutton:
-                if (mQieHuan) {
-                    mQieHuan = false;
-                    mTab_main.setVisibility(View.GONE);
-                } else if (mQieHuan == false) {
-                    mQieHuan = true;
-                    mTab_main.setVisibility(View.VISIBLE);
+                // 2 列 / 3 列 来回切，3 列时收起 tab 栏，把空间让给网格
+                mColumns = (mColumns == 2) ? 3 : 2;
+                mTab_main.setVisibility(mColumns == 3 ? View.GONE : View.VISIBLE);
+                // 只改列数，不重建 adapter，避免整屏重新加载导致的闪白
+                if (mStaggeredGridLayoutManager != null && mRecyclerView != null) {
+                    mStaggeredGridLayoutManager.setSpanCount(mColumns);
+                } else {
+                    LinearRecyclerView(mQieHuan);
                 }
-                LinearRecyclerView(mQieHuan);
                 break;
         }
     }

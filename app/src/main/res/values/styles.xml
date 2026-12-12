@@ -17,4 +17,12 @@
     <style name="AppBarOverlay" parent="ThemeOverlay.AppCompat.ActionBar" />
 
     <style name="PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+
+    <!-- 详情页开合：交给 Material 容器变换，窗口本身不做动画 -->
+    <style name="DetailWindowAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/no_anim</item>
+        <item name="android:activityOpenExitAnimation">@anim/no_anim</item>
+        <item name="android:activityCloseEnterAnimation">@anim/no_anim</item>
+        <item name="android:activityCloseExitAnimation">@anim/no_anim</item>
+    </style>
 </resources>

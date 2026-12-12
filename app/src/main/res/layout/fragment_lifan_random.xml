@@ -3,12 +3,44 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context=".activity.LifanActivity">
 
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/run_main"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+        android:layout_height="match_parent"
+        android:layout_marginLeft="10dp"
+        android:layout_marginRight="10dp"
+        android:orientation="vertical">
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tab_layout"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            app:tabTextColor="@color/colorTextHelper"
+            app:tabMode="scrollable"
+            app:tabGravity="fill"
+            app:tabIndicator="@drawable/layer_tab_indicator_smo"
+            app:tabIndicatorColor="@color/colorPinke"
+            app:tabIndicatorFullWidth="false"
+            app:tabIndicatorHeight="3dp"
+            app:tabSelectedTextColor="#000"
+            app:tabMinWidth="50dp"
+            app:tabPadding="0dp"
+            app:tabPaddingBottom="4dp"
+            app:tabPaddingEnd="10dp"
+            app:tabPaddingStart="10dp"
+            app:tabPaddingTop="0dp"
+            app:tabRippleColor="@null">
+        </com.google.android.material.tabs.TabLayout>
+
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/v_pager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="20dp"/>
+    </LinearLayout>
+
 
 </FrameLayout>

@@ -12,6 +12,7 @@ public class MyApplication extends Application {
     }
     /**
      * 获取全局上下文
+     * @return
      */
     public static Context getContext(){
         return context;

@@ -78,6 +78,13 @@ public class LifanTagFragment extends Fragment {
 
         imageButton = getActivity().findViewById(R.id.imgbutton);
         mTab_main = getActivity().findViewById(R.id.tab_main);
+        // 这页没有网格切换，接管掉箭头点击，避免误改其它页的列数
+        imageButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                mTab_main.setVisibility(mTab_main.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            }
+        });
         mSearch = getActivity().findViewById(R.id.edt_search);
         mbut_QueryTags = getActivity().findViewById(R.id.but_querytags);
     }

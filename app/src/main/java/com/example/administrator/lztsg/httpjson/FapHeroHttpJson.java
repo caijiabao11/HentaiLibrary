@@ -17,8 +17,6 @@ import org.jsoup.select.Elements;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class FapHeroHttpJson {
     public static String path;
@@ -52,14 +50,14 @@ public class FapHeroHttpJson {
 
                 //生成遍历
                 Document document = Jsoup.parse(response,path);
-                Elements divVideo = document.select("nav.nav_quick_top + div.video-list")
+                Elements divVideo = document.select("div.video-list.video-rotate.video-list-with-ads")
                         .select("div.video-item a[href]").select(".thumb");
-                Elements divImg = document.select("nav.nav_quick_top + div.video-list")
+                Elements divImg = document.select("div.video-list.video-rotate.video-list-with-ads")
                         .select("div.video-item a")
                         .select(".thumb > picture > img[src]");
-                Elements divDuration = document.select("nav.nav_quick_top + div.video-list")
+                Elements divDuration = document.select("div.video-list.video-rotate.video-list-with-ads")
                         .select("div.video-item a")
-                        .select(".thumb > p.t > span.l");
+                        .select(".thumb > span.video-badge");
                 if (divVideo != null){
                     ArrayList<MultipleItem> videoList = new ArrayList<>();
                     //判断获取筛选标签

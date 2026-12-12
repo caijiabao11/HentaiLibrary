@@ -117,4 +117,9 @@
         android:text="加载更多"
         android:textColor="#fff"/>
 
+    <FrameLayout
+        android:id="@+id/fragment_photo_bigsize"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+
 </RelativeLayout>

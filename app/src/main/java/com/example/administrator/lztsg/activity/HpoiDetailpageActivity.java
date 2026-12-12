@@ -1,5 +1,6 @@
 package com.example.administrator.lztsg.activity;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -11,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
+import com.example.administrator.lztsg.ItemsRoundImageView;
 import com.example.administrator.lztsg.MyApplication;
 import com.example.administrator.lztsg.R;
 import com.example.administrator.lztsg.httpjson.HpoiHttpJson;
@@ -24,6 +26,9 @@ import java.util.List;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.StaggeredGridLayoutManager;
@@ -33,9 +38,10 @@ import static androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_DRAGGING;
 
 public class HpoiDetailpageActivity extends AppCompatActivity {
     public static LinearAdapter mLinearAdaoter;
-    private static LinearAdapter.HpoiHolder mHpoiHolder;
+    private static LinearAdapter.HpoiDetailPageHolder mHpoiDetailPageHolder;
     private static StaggeredGridLayoutManager mStaggeredGridLayoutManager;
     private static RecyclerView mRecyclerView;
+//    public static FrameLayout fragment;
     private LinearLayout mItem_TextLayout;
     private ImageView mItem_img,mItem_img_bg;
     private TextView mItem_tit;
@@ -61,6 +67,8 @@ public class HpoiDetailpageActivity extends AppCompatActivity {
         mItem_tit = findViewById(R.id.item_tit);
         mRecyclerView = findViewById(R.id.run_main);
         mBut_loaduserpic = findViewById(R.id.but_loaduserpic);
+
+//        fragment = findViewById(R.id.fragment_photo_bigsize);
     }
 
     private void initData() {
@@ -205,20 +213,63 @@ public class HpoiDetailpageActivity extends AppCompatActivity {
 
         mRecyclerView.setItemAnimator(new DefaultItemAnimator());
         //初始化适配器
-        mLinearAdaoter = new LinearAdapter(mData, new LinearAdapter.OnItemClickListener() {
+        mLinearAdaoter = new LinearAdapter(this,mData, new LinearAdapter.OnItemClickListener() {
             @Override
-            public void itemonClick(int position, List<MultipleItem> mItems) {
+            public void itemonClick(Context context, int position, List<MultipleItem> mItems) {
+                PhotoBigSizeFragment photoBigSizeFragment = new PhotoBigSizeFragment();
+                Bundle bundle = new Bundle();
+//                RecyclerView.LayoutManager layoutManager = mRecyclerView.getLayoutManager();
+                if (mHpoiDetailPageHolder != null){
+                    mHpoiDetailPageHolder = null;
+                }
+                int realFirstPosition = Math.min(firstStaggeredGridPosition[0], lastStaggeredGridPosition[1]);
+                if (mRecyclerView.getChildCount() > position - realFirstPosition) {
+                    mHpoiDetailPageHolder = (LinearAdapter.HpoiDetailPageHolder) mRecyclerView.getChildViewHolder(mRecyclerView.getChildAt(position - realFirstPosition));
+                }
+                //获取共享动画的View对象
+                // 获取 FragmentManager
+                FragmentManager fragmentManager = ((FragmentActivity) context).getSupportFragmentManager();
+                // 开始 FragmentTransaction
+                FragmentTransaction transaction = fragmentManager.beginTransaction();
+                // 设置共享元素
+                ItemsRoundImageView card_info_image = (ItemsRoundImageView) mHpoiDetailPageHolder.image;
+                // 创建 Fragment 实例并传递参数
 
+                Hpoidetailpageitem item = (Hpoidetailpageitem) mItems.get(position);
+                bundle.putString("itemImg", item.getmImgurl());
+                photoBigSizeFragment.setArguments(bundle);
+
+                if (card_info_image.getParent() != null && mHpoiDetailPageHolder.image.getParent() != null){
+                    //绑定共享空间，并赋予标签（便于寻找）
+                    transaction.addSharedElement(card_info_image, "item_bigsize_image");
+                    // 替换 Fragment 并可选添加到返回栈
+                    transaction.replace(R.id.fragment_photo_bigsize, photoBigSizeFragment);
+                    transaction.addToBackStack(null); // 允许后退到原 Fragment
+                    transaction.commit();
+                }
+
+//                ItemsRoundImageView card_info_image = (ItemsRoundImageView) mHpoiDetailPageHolder.image;
+//                if (card_info_image.getParent() != null && mHpoiDetailPageHolder.image.getParent() != null){
+//                    //绑定共享空间，并赋予标签（便于寻找）
+//                    ActivityOptions options = ActivityOptions.makeSceneTransitionAnimation((Activity) context,
+//                            Pair.<View, String>create(card_info_image, "item_info_image"));
+//
+//
+//                    photoBigSizeFragment.setArguments(bundle,options.toBundle());
+//
+//                    // 加载 Fragment
+//                    getSupportFragmentManager().beginTransaction()
+//                            .replace(R.id.fragment_photo_bigsize, photoBigSizeFragment)
+//                            .commit();
+//                }
             }
 
             @Override
             public void itemonClick(int position, List<MultipleItem> mItems, String url) {
-
             }
 
             @Override
             public void itemHoldersonClick(int position) {
-
             }
         });
         //设置适配器
@@ -237,6 +288,15 @@ public class HpoiDetailpageActivity extends AppCompatActivity {
                         StaggeredGridLayoutManager linearManager = (StaggeredGridLayoutManager) layoutManager;
                         //获取绝对坐标
                         //第一个可见位置
+                        // 列数会在 2 列/3 列之间切换，传入的数组长度必须不小于当前 spanCount，
+                        // 否则 StaggeredGridLayoutManager 会抛 IllegalArgumentException
+                        int spanCount = linearManager.getSpanCount();
+                        if (firstStaggeredGridPosition == null || firstStaggeredGridPosition.length < spanCount) {
+                             firstStaggeredGridPosition = new int[spanCount];
+                        }
+                        if (lastStaggeredGridPosition == null || lastStaggeredGridPosition.length < spanCount) {
+                             lastStaggeredGridPosition = new int[spanCount];
+                        }
                         linearManager.findFirstVisibleItemPositions(firstStaggeredGridPosition);
                         //最后一个可见位置
                         linearManager.findLastVisibleItemPositions(lastStaggeredGridPosition);
@@ -250,7 +310,7 @@ public class HpoiDetailpageActivity extends AppCompatActivity {
                 RecyclerView.LayoutManager layoutManager = recyclerView.getLayoutManager();
 //                LinearAdapter.ItemHolder itemHolder = (LinearAdapter.ItemHolder) recyclerView.getChildViewHolder(mRecyclerView);
                 if (layoutManager != null && layoutManager instanceof StaggeredGridLayoutManager) {
-                    if (!recyclerView.canScrollVertically(1)) {
+                    if (!recyclerView.canScrollVertically(1) || mData.size() >= 6) {
                         //滑到底部
 //                        MyToast.makeText(HpoiDetailpageActivity.this, "已经在谷底了>_<", 1000,
 //                                Gravity.FILL_HORIZONTAL | Gravity.BOTTOM).show();
@@ -270,6 +330,6 @@ public class HpoiDetailpageActivity extends AppCompatActivity {
                 }
             }
         });
-
     }
+
 }

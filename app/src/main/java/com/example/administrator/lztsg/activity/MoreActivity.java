@@ -1,5 +1,6 @@
 package com.example.administrator.lztsg.activity;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -64,7 +65,7 @@ public class MoreActivity extends AppCompatActivity implements View.OnClickListe
         //初始化适配器
         mLinearAdaoter = new LinearAdapter(mData, new LinearAdapter.OnItemClickListener() {
             @Override
-            public void itemonClick(int position, List<MultipleItem> mItems) {
+            public void itemonClick(Context context, int position, List<MultipleItem> mItems) {
 
             }
 

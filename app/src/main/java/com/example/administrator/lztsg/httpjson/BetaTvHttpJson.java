@@ -22,17 +22,16 @@ public class BetaTvHttpJson {
     public static String datas = null,imgsrc,name;
 
 
-    public static void getData(final HttpJsonResolution resolution){
+    public static void getData(String path,final HttpJsonResolution resolution){
         //主页链接
 //        int page = getPageTotal();
-        path = "https://hentaigasm.com";
         int GOingUrl = 1;
         HtmlServiceOkHttp.getHtml(path,videourl,GOingUrl,new HttpCallbackListener() {
             @Override
             public String onFinish(String response) {
                 //生成遍历
                 Document document = Jsoup.parse(response,path);
-                Elements divVideourl = document.select("div.widget-posts > ul > li")
+                Elements divVideourl = document.select("div.nag .cf")
                         .select(".thumb > a[href]");
                 Elements divImg = divVideourl.select("span.clip > img[src]");
 
@@ -71,6 +70,51 @@ public class BetaTvHttpJson {
         });
     }
 
+    public static void getLine2Data(String path,final HttpJsonResolution resolution){
+        //主页链接
+//        int page = getPageTotal();
+        int GOingUrl = 1;
+        HtmlServiceOkHttp.getHtml(path,videourl,GOingUrl,new HttpCallbackListener() {
+            @Override
+            public String onFinish(String response) {
+                //生成遍历
+                Document document = Jsoup.parse(response,path);
+                Elements divVideourl = document.select("ul.listing-videos > li.border-radius-5 > a[href]");
+                Elements divImg = document.select("ul.listing-videos > li.border-radius-5 img");
+
+                if (divVideourl != null){
+                    ArrayList<String> itemList = new ArrayList<String>();
+                    ArrayList<String> titList = new ArrayList<String>();
+                    ArrayList<String> thumbList = new ArrayList<String>();
+                    //判断获取筛选标签
+                    for (int size=0;size<divVideourl.size();size++){
+                        //录入所有链接到videoList里面
+                        String url = divVideourl.get(size).attr("abs:href");
+                        String alt = divVideourl.get(size).attr("title");
+                        String img = divImg.get(size).attr("src");
+
+                        resolution.onFinish(alt,img,url,"");
+                    }
+
+//                    int random = getRandomVideo();
+                    //第二详细页视频链接
+//                    if (itemList.size() >= random){
+//                        videourl = itemList.get(random);
+//                        name = titList.get(random);
+//                        imgsrc = thumbList.get(random);
+//                        indata(videourl,resolution);
+//                    }
+                }
+                return response;
+            }
+
+            @Override
+            public void onError(Exception e) {
+
+            }
+        });
+    }
+
     public static void indata(final String videourl, final HttpJsonResolution resolution) {
         int GOingUrl = 2;
         HtmlServiceOkHttp.getHtml(path,videourl,GOingUrl,new HttpCallbackListener() {
@@ -84,29 +128,40 @@ public class BetaTvHttpJson {
                 Element scriptEle = doc.select("div#player_01 + script[type=\"text/javascript\"]").first();
 
                 try{
-                    Pattern pattern = Pattern.compile("\\{([^{}]+)\\}");
-                    Matcher matcher = pattern.matcher(scriptEle.data());
+                    String extractedContent = extractSetupContent(scriptEle.data());
+                    JSONObject json = new JSONObject(extractedContent);
 
-                    if (matcher.find()) {
-                        String extractedContent = matcher.group(1);
-                        String formattedContent = "{" + extractedContent.replaceAll("\\s*([,{}])\\s*", "$1").replaceAll("(\\w+):\\s*\"(.*?)\"", "\"$1\": \"$2\"") + "}";
-                        // 去除末尾逗号
-                        formattedContent = formattedContent.replaceAll(",\\s*\\}", "}");
+                    String imageurl = json.getString("image");
+                    String videourl = json.getString("file");
+                    resolution.onFinish("", imageurl, videourl, "");
 
-                        JSONObject json = new JSONObject(formattedContent);
-
-                        String imageurl = json.getString("image");
-                        String videourl = json.getString("file");
-                        resolution.onFinish("", imageurl, videourl, "");
-
-                        Log.e("text数据","text数据"+scriptEle.data());
-                    }
+                    Log.e("text数据","text数据"+scriptEle.data());
                 } catch (JSONException e){
                     e.printStackTrace();
                     Log.e("视频链接失效", "run: "+ e );
 //                    deurl++;
                 }
                 return response;
+            }
+
+            public String extractSetupContent(String script) {
+                StringBuilder result = new StringBuilder();
+                // 使用正则表达式匹配关键字段
+                String regex = "(file|width|height|skin|preload|pipIcon|autostart|image|advertising[\\s]*:[\\s]*\\{[^}]*\\})\\s*:\\s*([^,]*)";
+
+                Pattern pattern = Pattern.compile(regex);
+                Matcher matcher = pattern.matcher(script);
+
+                while (matcher.find()) {
+                    result.append(matcher.group()).append(",\n");
+                }
+
+                // 删除最后一个多余的逗号和换行
+                if (result.length() > 0) {
+                    result.setLength(result.length() - 2);
+                }
+                String formattedContent = "{" + result.toString().replaceAll("\\s*([,{}])\\s*", "$1").replaceAll("(\\w+):\\s*\"(.*?)\"", "\"$1\": \"$2\"") + "}";
+                return formattedContent;
             }
 
             @Override

@@ -3,15 +3,21 @@
 buildscript {
     
     repositories {
-        google()
-        //jcenter()
-        mavenCentral()
+//        google()
+//        jcenter{
+//            url 'https://jcenter.bintray.com/'
+//        }
+//        mavenCentral()
         maven {
             url 'http://4thline.org/m2'
         }
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+        maven { url 'https://maven.aliyun.com/repository/google/' }
+        maven { url 'https://maven.aliyun.com/repository/jcenter/' }
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:3.5.3'
+//        classpath 'com.android.tools.build:gradle:4.1.0' // 将此处的版本替换为更新的版本
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
     }
@@ -19,13 +25,19 @@ buildscript {
 
 allprojects {
     repositories {
-        maven { url 'https://maven.google.com' }
-        maven { url 'https://tokbox.bintray.com/maven' }
-        maven { url "https://jitpack.io" }
+//        google()
+//        mavenCentral()
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+        maven { url 'https://maven.aliyun.com/repository/google/' }
+        maven { url 'https://maven.aliyun.com/repository/jcenter/' }
+
+
+//        maven { url 'https://maven.google.com' }
+//        maven { url 'https://mvnrepository.com' }
+//
+//        maven { url 'https://tokbox.bintray.com/maven' }
+//        maven { url "https://jcenter.bintray.com/" }
         maven { url 'http://4thline.org/m2' }
-        google()
-        //jcenter()
-        mavenCentral()
 
     }
 

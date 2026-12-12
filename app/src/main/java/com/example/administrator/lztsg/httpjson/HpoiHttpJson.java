@@ -24,7 +24,6 @@ public class HpoiHttpJson {
     public static void getData(String selecttopage,final HttpHpoiDataResolution resolution){
         //热门浏览界面链接
         path = "https://www.hpoi.net/hobby/all?order=hits7Day&r18=-1&workers=&view=4&category=100" + selecttopage;
-
         int GOingUrl = 1;
         HtmlServiceOkHttp.getHtml(path,"",GOingUrl,new HttpCallbackListener() {
             @Override

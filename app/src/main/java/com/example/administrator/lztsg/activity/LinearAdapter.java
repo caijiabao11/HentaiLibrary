@@ -22,6 +22,7 @@ import com.example.administrator.lztsg.items.Item;
 import com.example.administrator.lztsg.items.MoreItem;
 import com.example.administrator.lztsg.items.MultipleItem;
 import com.example.administrator.lztsg.items.TestholeItem;
+import com.example.administrator.lztsg.utils.RightHalfCoverTransform;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
@@ -52,6 +53,9 @@ public class LinearAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     private static final int ITEMFUOR = 4;
     private static final int ITEMFIVE = 5;
     private static final int ITEMSIX = 6;
+
+    /** 复用同一个实例，Glide 的磁盘/内存缓存键才能命中 */
+    private static final RightHalfCoverTransform COVER_TRANSFORM = new RightHalfCoverTransform();
 
     LinearAdapter(List<MultipleItem> items, OnItemClickListener listener) {
         mItems = items;
@@ -102,7 +106,8 @@ public class LinearAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     @Override
     public void onViewAttachedToWindow(@NonNull RecyclerView.ViewHolder holder) {
         super.onViewAttachedToWindow(holder);
-        addAnimation(holder);
+        // 原来每次 attach 都做 alpha 0→1 的 300ms 动画，切列/回退时整屏一起淡入，
+        // 配合白底就是一眼可见的“闪白”，这里去掉。
     }
 
     private void addAnimation(RecyclerView.ViewHolder holder) {
@@ -123,11 +128,13 @@ public class LinearAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             case HENTAI:
                 final Item item = (Item) mItems.get(position);
                 final ItemHolder itemHolder = (ItemHolder) holder;
-                //设置Item图片
+                //设置Item图片（平摊封面自动取右半页）
                 Glide.with(MyApplication.getContext())
                         .load(item.getImgurl())
                         .placeholder(R.drawable.none)
-                        .fitCenter()
+                        .dontAnimate()
+                        .override(640, 960)
+                        .transform(COVER_TRANSFORM)
                         .into(itemHolder.image);
                 //设置Item文字
                 itemHolder.title.setText(item.getTitle());
@@ -136,8 +143,13 @@ public class LinearAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 itemHolder.itemView.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        mListener.itemonClick(position, mItems);
-//                        mListener.itemHoldersonClick(position);
+                        // 不能用 bind 时捕获的 position：列表被删过条目之后，
+                        // 那一份可能是旧下标，拿去 get() 就直接越界了。点击时现取。
+                        int pos = itemHolder.getAdapterPosition();
+                        if (pos == RecyclerView.NO_POSITION || pos < 0 || pos >= mItems.size()) {
+                            return;
+                        }
+                        mListener.itemonClick(mcontext, pos, mItems);
                     }
                 });
                 break;
@@ -176,7 +188,7 @@ public class LinearAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 asmrHolder.itemView.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        mListener.itemonClick(position,mItems);
+                        mListener.itemonClick(mcontext, position,mItems);
                     }
                 });
                 break;
@@ -203,7 +215,7 @@ public class LinearAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 testholeHolder.itemView.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        mListener.itemonClick(position, mItems);
+                        mListener.itemonClick(mcontext, position, mItems);
                     }
                 });
                 break;
@@ -229,7 +241,7 @@ public class LinearAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 cbirSitesHolder.itemView.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        mListener.itemonClick(position, mItems);
+                        mListener.itemonClick(mcontext, position, mItems);
                     }
                 });
                 break;
@@ -265,7 +277,7 @@ public class LinearAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 hpoiDetailPageHolder.itemView.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        mListener.itemonClick(position, mItems);
+                        mListener.itemonClick(mcontext,position, mItems);
                     }
                 });
                 break;
@@ -518,7 +530,7 @@ public class LinearAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
 
     //Item点击接口
     public interface OnItemClickListener {
-        void itemonClick(int position, List<MultipleItem> mItems);
+        void itemonClick(Context context, int position, List<MultipleItem> mItems);
         void itemonClick(int position, List<MultipleItem> mItems,String url);
         void itemHoldersonClick(int position);
     }

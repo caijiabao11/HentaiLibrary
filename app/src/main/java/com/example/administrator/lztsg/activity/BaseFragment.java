@@ -17,6 +17,7 @@ import com.bumptech.glide.Glide;
 import com.example.administrator.lztsg.CustomJZMp3;
 import com.example.administrator.lztsg.R;
 import com.example.administrator.lztsg.httpjson.AsmrHttpJson;
+import com.example.administrator.lztsg.httpjson.BetaTvHttpJson;
 import com.example.administrator.lztsg.httpjson.CunzhiHellHttpJson;
 import com.example.administrator.lztsg.httpjson.FapHeroHttpJson;
 import com.example.administrator.lztsg.httpjson.HentaiJoiHttpJson;
@@ -151,6 +152,56 @@ public abstract class BaseFragment extends Fragment {
 
     public void onDataLoadStop() {
         //停止数据加载
+    }
+    public void onDataLoadHentaiRandom() {
+        //数据加载
+        Handler handler = new Handler();
+
+        position = getArguments().getInt(KEY_POSITION);
+        Log.d("当前页面", "当前页面" + position);
+        switch (position) {
+            //线路1fragment页面 ==0
+            case 0:
+                String path = "https://hentaigasm.com";
+                BetaTvHttpJson.getData(path,new HttpJsonResolution() {
+                    @Override
+                    public void onFinish(String title, String imageurl, String videourl, String duration) {
+                        handler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                mSetInto.onBetaTvLine1Finish(title,imageurl,videourl);
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+
+                    }
+                });
+                break;
+
+            //线路2fragment页面 ==1
+            case 1:
+                String path2 = "https://www.xanimeporn.com/?filtre=random&cat=0";
+                BetaTvHttpJson.getLine2Data(path2,new HttpJsonResolution() {
+                    @Override
+                    public void onFinish(String title, String imageurl, String videourl, String duration) {
+                        handler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                mSetInto.onBetaTvLine2Finish(title,imageurl,videourl);
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+
+                    }
+                });
+                break;
+        }
     }
 
     public void onDataLoadNoise() {
@@ -373,6 +424,10 @@ public abstract class BaseFragment extends Fragment {
             Log.d(TAG, "onResume");
             onDataLoad();
             isFirstLoad = false;
+        } else if (isFirstLoad && TAG.equals("BetaTvPagerFragment")) {
+            Log.d(TAG, "onResume");
+            onDataLoadHentaiRandom();
+            isFirstLoad = false;
         } else if (TAG.equals("NoiseFragment")) {
             Log.d(TAG, "onResume");
             onDataLoadNoise();
@@ -399,6 +454,12 @@ public abstract class BaseFragment extends Fragment {
         void onHentaiFinish(String title, String imageurl, String videourl, String duration);
 
         void onFapHeroFinish(String title, String imageurl, String videourl, String duration);
+
+        //里番随机播放线源1
+        void onBetaTvLine1Finish(String title, String imageurl, String videourl);
+
+        //里番随机播放线源2
+        void onBetaTvLine2Finish(String title, String imageurl, String videourl);
 
         //手办图鉴的
         void onHpoiFinish(String title, String imageurl, String url);

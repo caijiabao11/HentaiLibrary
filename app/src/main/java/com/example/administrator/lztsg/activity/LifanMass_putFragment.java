@@ -3,6 +3,7 @@ package com.example.administrator.lztsg.activity;
 import android.app.Activity;
 import android.app.ActivityOptions;
 import android.content.Context;
+import android.graphics.Rect;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Pair;
@@ -41,7 +42,9 @@ public class LifanMass_putFragment extends Fragment implements View.OnClickListe
     private static RecyclerView mRecyclerView;
     public static Dao dao;
     private static Context context;
-    public static boolean mQieHuan = true;
+    public static boolean mQieHuan = false;
+    /** 网格列数：默认 2 列，点箭头切到 3 列，再点回 2 列 */
+    public static int mColumns = 2;
     public static List<MultipleItem> mData, mAllData;
     public static int[] firstStaggeredGridPosition = {0, 0};
     public static int[] lastStaggeredGridPosition = {0, 0};
@@ -69,6 +72,10 @@ public class LifanMass_putFragment extends Fragment implements View.OnClickListe
         mRecyclerView = view.findViewById(R.id.run_main);
         imageButton = getActivity().findViewById(R.id.imgbutton);
         mTab_main = getActivity().findViewById(R.id.tab_main);
+        // 按钮是 Activity 的公共控件，切 tab 回来必须重新绑到当前这页，否则点到的是隐藏页
+        imageButton.setOnClickListener(this);
+        // 同步列数对应的 tab 栏显隐
+        mTab_main.setVisibility(mColumns == 3 ? View.GONE : View.VISIBLE);
         mSearch = getActivity().findViewById(R.id.edt_search);
     }
 
@@ -107,7 +114,7 @@ public class LifanMass_putFragment extends Fragment implements View.OnClickListe
             mRecyclerView.setLayoutManager(mStaggeredGridLayoutManager);
         } else if (mQieHuan == false) {
             //初始化线性布局管理器
-            mStaggeredGridLayoutManager = new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL);
+            mStaggeredGridLayoutManager = new StaggeredGridLayoutManager(mColumns, StaggeredGridLayoutManager.VERTICAL);
             //设置布局管理器
             mRecyclerView.setLayoutManager(mStaggeredGridLayoutManager);
         }
@@ -116,9 +123,9 @@ public class LifanMass_putFragment extends Fragment implements View.OnClickListe
         //初始化适配器
         mLinearAdaoter = new LinearAdapter(mData, mQieHuan, new LinearAdapter.OnItemClickListener() {
             @Override
-            public void itemonClick(int position, List<MultipleItem> mItems) {
+            public void itemonClick(Context context, int position, List<MultipleItem> mItems) {
                 if (isAdded()) {
-                    final Intent intent = new Intent(context, LifanDetailpageActivity.class);
+                    final Intent intent = new Intent(LifanMass_putFragment.context, LifanDetailpageActivity.class);
                     //传递图片、标题、喜好、简介、番号信息
                     Bundle bundle = new Bundle();
                     Item item = (Item) mItems.get(position);
@@ -140,14 +147,24 @@ public class LifanMass_putFragment extends Fragment implements View.OnClickListe
                     } else if (mQieHuan == false) {
                         realFirstPosition = Math.min(firstStaggeredGridPosition[0], lastStaggeredGridPosition[1]);
                     }
-                    mItemHolder = (LinearAdapter.ItemHolder) mRecyclerView.getChildViewHolder(mRecyclerView.getChildAt(position - realFirstPosition));
-                    //获取共享动画的View对象
-                    ItemsRoundImageView card_info_image = (ItemsRoundImageView) mItemHolder.image;
-//                ImageView card_info_image = mItemHolder.image;
-                    //绑定共享空间，并赋予标签（便于寻找）
-                    ActivityOptions options = ActivityOptions.makeSceneTransitionAnimation((Activity) context,
-                            Pair.<View, String>create(card_info_image, "item_info_image"));
-                    startActivity(intent, options.toBundle());
+                    // 整张卡片当共享元素，交给 Material 的容器变换撑开成详情页
+                    RecyclerView.ViewHolder vh = mRecyclerView.findViewHolderForAdapterPosition(position);
+                    View card = vh == null ? null : vh.itemView;
+                    if (card != null) {
+                        // 把卡片在屏幕上的位置传过去，详情页从这块区域撑开
+                        // 量封面图本身的矩形，而不是整张卡片（含下方标题），否则返回落点的尺寸会偏大
+                        View cover = card.findViewById(R.id.image_view);
+                        if (cover == null) {
+                            cover = card;
+                        }
+                        int[] cardLoc = new int[2];
+                        cover.getLocationOnScreen(cardLoc);
+                        bundle.putInt("heroLeft", cardLoc[0]);
+                        bundle.putInt("heroTop", cardLoc[1]);
+                        bundle.putInt("heroWidth", cover.getWidth());
+                        bundle.putInt("heroHeight", cover.getHeight());
+                    }
+                    ((LifanActivity) LifanMass_putFragment.context).openDetail(card, bundle);
                 }
             }
 
@@ -177,6 +194,15 @@ public class LifanMass_putFragment extends Fragment implements View.OnClickListe
                         StaggeredGridLayoutManager linearManager = (StaggeredGridLayoutManager) layoutManager;
                         //获取绝对坐标
                         //第一个可见位置
+                        // 列数会在 2 列/3 列之间切换，传入的数组长度必须不小于当前 spanCount，
+                        // 否则 StaggeredGridLayoutManager 会抛 IllegalArgumentException
+                        int spanCount = linearManager.getSpanCount();
+                        if (firstStaggeredGridPosition == null || firstStaggeredGridPosition.length < spanCount) {
+                             firstStaggeredGridPosition = new int[spanCount];
+                        }
+                        if (lastStaggeredGridPosition == null || lastStaggeredGridPosition.length < spanCount) {
+                             lastStaggeredGridPosition = new int[spanCount];
+                        }
                         linearManager.findFirstVisibleItemPositions(firstStaggeredGridPosition);
                         //最后一个可见位置
                         linearManager.findLastVisibleItemPositions(lastStaggeredGridPosition);
@@ -210,14 +236,15 @@ public class LifanMass_putFragment extends Fragment implements View.OnClickListe
     public void onClick(View v) {
         switch (v.getId()) {
             case R.id.imgbutton:
-                if (mQieHuan) {
-                    mQieHuan = false;
-                    mTab_main.setVisibility(View.GONE);
-                } else if (mQieHuan == false) {
-                    mQieHuan = true;
-                    mTab_main.setVisibility(View.VISIBLE);
+                // 2 列 / 3 列 来回切，3 列时收起 tab 栏，把空间让给网格
+                mColumns = (mColumns == 2) ? 3 : 2;
+                mTab_main.setVisibility(mColumns == 3 ? View.GONE : View.VISIBLE);
+                // 只改列数，不重建 adapter，避免整屏重新加载导致的闪白
+                if (mStaggeredGridLayoutManager != null && mRecyclerView != null) {
+                    mStaggeredGridLayoutManager.setSpanCount(mColumns);
+                } else {
+                    LinearRecyclerView(mQieHuan);
                 }
-                LinearRecyclerView(mQieHuan);
                 break;
         }
     }

@@ -66,7 +66,7 @@ public class SearchMapFragment extends BaseFragment implements SearchImgActivity
         //初始化适配器
         mLinearAdaoter = new LinearAdapter(mData, new LinearAdapter.OnItemClickListener() {
             @Override
-            public void itemonClick(int position, List<MultipleItem> mItems) {
+            public void itemonClick(Context context, int position, List<MultipleItem> mItems) {
                 //跳转链接到本地浏览器
                 CbirSitesItem item = (CbirSitesItem) mItems.get(position);
                 Uri uri = Uri.parse( item.getTitleUrl());

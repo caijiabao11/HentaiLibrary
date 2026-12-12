@@ -145,6 +145,7 @@ public class TestholekilnActivity extends AppCompatActivity{
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                // 网页加载完成，获取标签数据
                 view.loadUrl("javascript:window.HTMLOUT.processHTML('<head>'+document.getElementsByTagName('html')[0].innerHTML+'</head>');");
                 super.onPageFinished(view, url);
             }

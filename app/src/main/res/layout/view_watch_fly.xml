@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 开始观看按钮的飞行层：挂在 Activity 内容层上，两个页面共用这一个，跟封面同一套做法。
+     背景给这一层自己，elevation 才有轮廓可投；投影强度跟列表那颗回顶方块一致（8dp），
+     起手/落地两个状态看上去就是同一颗东西 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_watch_button"
+    android:elevation="8dp">
+
+    <!-- 起手是列表那颗的向上箭头，飞起来的那一小段换成播放图标 -->
+    <ImageView
+        android:id="@+id/fly_icon_up"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="17dp"
+        android:src="@drawable/ic_arrow_up" />
+
+    <ImageView
+        android:id="@+id/fly_icon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="17dp"
+        android:alpha="0"
+        android:src="@drawable/ic_play" />
+
+    <TextView
+        android:id="@+id/fly_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="46dp"
+        android:ellipsize="none"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:singleLine="true"
+        android:text="开始观看"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp" />
+</FrameLayout>

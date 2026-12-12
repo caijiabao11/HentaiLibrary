@@ -252,7 +252,7 @@ public class HpoiActivity extends AppCompatActivity {
 
                     mTabLayout.removeAllTabs();
                     //热门浏览界面链接
-                    String path = "https://www.hpoi.net/hobby/all?order=hits&r18=-1&workers=&view=4&category=100" + data;
+                    String path = "https://www.hpoi.net/hobby/all?order=hits7Day&r18=-1&workers=&view=4&category=100" + data;
                     onViewpage(path);
                 }
             }

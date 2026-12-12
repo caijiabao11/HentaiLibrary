@@ -87,7 +87,7 @@ public class PagerFragment extends BaseFragment implements BaseFragment.SetInto 
         //初始化适配器
         mLinearAdaoter = new LinearAdapter(mData, new LinearAdapter.OnItemClickListener() {
             @Override
-            public void itemonClick(int position, List<MultipleItem> mItems) {
+            public void itemonClick(Context context, int position, List<MultipleItem> mItems) {
                 TestholeItem item = (TestholeItem) mItems.get(position);
 
                 if (getArguments().getInt(KEY_POSITION) == 0) {
@@ -346,6 +346,16 @@ public class PagerFragment extends BaseFragment implements BaseFragment.SetInto 
         FapHeroDuration.add(duration);
 
         myDataAddOneTime(title,videourl,imageurl,duration, 2);
+    }
+
+    @Override
+    public void onBetaTvLine1Finish(String title, String imageurl, String videourl) {
+
+    }
+
+    @Override
+    public void onBetaTvLine2Finish(String title, String imageurl, String videourl) {
+
     }
 
     @Override

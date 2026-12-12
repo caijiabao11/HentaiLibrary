@@ -104,8 +104,8 @@ public class AsmrFragment extends BaseFragment implements BaseFragment.SetInto {
         //初始化适配器
         mLinearAdaoter = new LinearAdapter(context,mData, new LinearAdapter.OnItemClickListener() {
             @Override
-            public void itemonClick(int position, List<MultipleItem> mItems) {
-                final Intent intent = new Intent(context, AsmrDetailpageActivity.class);
+            public void itemonClick(Context context, int position, List<MultipleItem> mItems) {
+                final Intent intent = new Intent(AsmrFragment.context, AsmrDetailpageActivity.class);
                 //传递图片、标题、喜好、简介、番号信息
                 Bundle bundle = new Bundle();
                 AsmrItem item = (AsmrItem) mItems.get(position);
@@ -177,6 +177,15 @@ public class AsmrFragment extends BaseFragment implements BaseFragment.SetInto {
                         StaggeredGridLayoutManager linearManager = (StaggeredGridLayoutManager) layoutManager;
                         //获取绝对坐标
                         //第一个可见位置
+                        // 列数会在 2 列/3 列之间切换，传入的数组长度必须不小于当前 spanCount，
+                        // 否则 StaggeredGridLayoutManager 会抛 IllegalArgumentException
+                        int spanCount = linearManager.getSpanCount();
+                        if (firstStaggeredGridPosition == null || firstStaggeredGridPosition.length < spanCount) {
+                             firstStaggeredGridPosition = new int[spanCount];
+                        }
+                        if (lastStaggeredGridPosition == null || lastStaggeredGridPosition.length < spanCount) {
+                             lastStaggeredGridPosition = new int[spanCount];
+                        }
                         linearManager.findFirstVisibleItemPositions(firstStaggeredGridPosition);
                         //最后一个可见位置
                         linearManager.findLastVisibleItemPositions(lastStaggeredGridPosition);
@@ -221,6 +230,16 @@ public class AsmrFragment extends BaseFragment implements BaseFragment.SetInto {
 
     @Override
     public void onFapHeroFinish(String title, String imageurl, String videourl, String duration) {
+
+    }
+
+    @Override
+    public void onBetaTvLine1Finish(String title, String imageurl, String videourl) {
+
+    }
+
+    @Override
+    public void onBetaTvLine2Finish(String title, String imageurl, String videourl) {
 
     }
 
